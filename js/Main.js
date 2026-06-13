@@ -84,6 +84,7 @@ function showViewer(app, handler, apiPort) {
     const hideAwayMessage = getParamBoolean("hide_away_message");
     const showSubchannels = getParamBoolean("show_subchannels");
     const hideLocalClient = getParamBoolean("hide_local_client");
+    const reactiveMode = getParamBoolean("reactive_mode");
     
     const viewerOptions = {
         mode: viewerMode,
@@ -122,6 +123,14 @@ function showViewer(app, handler, apiPort) {
         
         //@ts-ignore
         window["UI"] = ui;
+    }
+    if (reactiveMode) {
+
+    document
+        .getElementById("viewer")
+        ?.classList
+        .add("png_reactive");
+
     }
 }
 

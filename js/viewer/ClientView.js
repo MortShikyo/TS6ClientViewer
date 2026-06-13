@@ -52,10 +52,22 @@ export default class ClientView extends View {
     #registerEvents() {
         const self = this;
         
+		this.#element.classList.toggle(
+			"talking",
+			this.#client.isTalking()
+		);
+		
         this.#client.onStatusChanged(function() {
             self.updateStatus();
         });
         
+		this.#client.onTalkingChange(function(newValue) {
+			self.#element.classList.toggle(
+				"talking",
+				newValue
+			);
+		});
+		
         this.#client.onAwayChange(function(newValue, message) {
             //@ts-ignore
             self.#awayMessageElement.textContent = message;
