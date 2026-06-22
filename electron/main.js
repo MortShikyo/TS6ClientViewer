@@ -19,14 +19,133 @@ function startServer(){
 
     const server =
         express();
-		
-	const upload =
+
+    const userDataPath =
+        app.getPath("userData");
+
+    const userAvatarsPath =
+        path.join(
+            userDataPath,
+            "avatars"
+        );
+
+    const userConfigPath =
+        path.join(
+            userDataPath,
+            "config"
+        );
+
+    // Ensure writable directories exist
+    fs.mkdirSync(
+        userAvatarsPath,
+        {
+            recursive:true
+        }
+    );
+
+    fs.mkdirSync(
+        userConfigPath,
+        {
+            recursive:true
+        }
+    );
+
+    // Copy default users.json on first run
+    const targetConfigPath =
+        path.join(
+            userConfigPath,
+            "users.json"
+        );
+
+    const defaultConfigPath =
+        app.isPackaged
+            ? path.join(
+                process.resourcesPath,
+                "config",
+                "users.json"
+            )
+            : path.join(
+                __dirname,
+                "..",
+                "config",
+                "users.json"
+            );
+
+    if(
+        !fs.existsSync(
+            targetConfigPath
+        )
+        &&
+        fs.existsSync(
+            defaultConfigPath
+        )
+    ){
+        fs.copyFileSync(
+            defaultConfigPath,
+            targetConfigPath
+        );
+    }
+
+    const upload =
     multer({
-        dest:"temp/"
+        dest:app.getPath("temp")
     });
 
 server.use(
     express.json()
+);
+
+// Serve writable user data first (takes priority over app.asar)
+server.use(
+    "/avatars",
+    express.static(
+        userAvatarsPath,
+        {
+            maxAge:0,
+            etag:false,
+            lastModified:false,
+            setHeaders:function(res){
+                res.set(
+                    "Cache-Control",
+                    "no-store, no-cache, must-revalidate, proxy-revalidate"
+                );
+                res.set(
+                    "Pragma",
+                    "no-cache"
+                );
+                res.set(
+                    "Expires",
+                    "0"
+                );
+            }
+        }
+    )
+);
+
+server.use(
+    "/config",
+    express.static(
+        userConfigPath,
+        {
+            maxAge:0,
+            etag:false,
+            lastModified:false,
+            setHeaders:function(res){
+                res.set(
+                    "Cache-Control",
+                    "no-store, no-cache, must-revalidate, proxy-revalidate"
+                );
+                res.set(
+                    "Pragma",
+                    "no-cache"
+                );
+                res.set(
+                    "Expires",
+                    "0"
+                );
+            }
+        }
+    )
 );
 
 server.post(
@@ -59,9 +178,7 @@ server.post(
 
         const avatarDir =
             path.join(
-                __dirname,
-                "..",
-                "avatars",
+                userAvatarsPath,
                 nickname.toLowerCase()
             );
 
@@ -72,18 +189,10 @@ server.post(
             }
         );
 
-        const usersPath =
-            path.join(
-                __dirname,
-                "..",
-                "config",
-                "users.json"
-            );
-
         const users =
             JSON.parse(
                 fs.readFileSync(
-                    usersPath,
+                    targetConfigPath,
                     "utf8"
                 )
             );
@@ -128,7 +237,7 @@ server.post(
             displayName;
 
         fs.writeFileSync(
-            usersPath,
+            targetConfigPath,
             JSON.stringify(
                 users,
                 null,
@@ -153,16 +262,8 @@ server.post(
         res
     )=>{
 
-        const usersPath =
-            path.join(
-                __dirname,
-                "..",
-                "config",
-                "users.json"
-            );
-
         fs.writeFileSync(
-            usersPath,
+            targetConfigPath,
             JSON.stringify(
                 req.body,
                 null,

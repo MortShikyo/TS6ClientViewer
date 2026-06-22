@@ -594,7 +594,13 @@ body.overlay_mode #viewer{
 
     width:100%;
     padding:6px;
+    cursor:pointer;
 
+}
+
+#save_avatar_settings:disabled{
+    opacity:0.6;
+    cursor:default;
 }
 
 .avatar_drop{

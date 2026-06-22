@@ -145,8 +145,8 @@ function setupOverlaySettings(
 async function setupAvatarManager(viewer){
     await UserConfig.load();
 
-    const users = UserConfig.config.users??{};
-    const global = UserConfig.config.global??{};
+    let users = UserConfig.config.users??{};
+    let global = UserConfig.config.global??{};
     const select = document.getElementById("avatar_user");
     const display = document.getElementById("avatar_display_name");
     const idle = document.getElementById("avatar_idle");
@@ -202,6 +202,24 @@ async function setupAvatarManager(viewer){
             showAvatar: true
         };
         return true;
+    }
+
+    async function clearCacheForUser(nickname) {
+        if (!('caches' in window)) return;
+        try {
+            const keys = await caches.keys();
+            const paths = [
+                `/avatars/${nickname.toLowerCase()}/idle.png`,
+                `/avatars/${nickname.toLowerCase()}/talking.png`,
+                `/config/users.json`
+            ];
+            for (const key of keys) {
+                const cache = await caches.open(key);
+                await Promise.all(paths.map(p => cache.delete(p)));
+            }
+        } catch(e) {
+            console.warn("Cache clear failed (non-critical):", e);
+        }
     }
 
     // --- CROP MODAL ---
@@ -405,6 +423,10 @@ async function setupAvatarManager(viewer){
 		AvatarResolver.config = null;
 		await UserConfig.load();
 		await AvatarResolver.reload();
+
+		// Refresh references to the new config objects
+		users = UserConfig.config.users ?? {};
+		global = UserConfig.config.global ?? {};
 		
 		// Add cache-busting timestamps to avatar URLs to force reload
 		const timestamp = Date.now();
@@ -431,9 +453,23 @@ async function setupAvatarManager(viewer){
 			}
 		}
 		
-		viewer.updateSelectedServer();
-		viewer.refreshViewer();
+		try {
+			const oldServer = viewer.getServer();
+			viewer.updateSelectedServer();
+			const newServer = viewer.getServer();
+			// updateSelectedServer calls refreshViewer internally via
+			// setServer if the server changed, so only call it manually
+			// when the server stayed the same and we just need fresh data.
+			if (newServer && oldServer === newServer) {
+				viewer.refreshViewer();
+			}
+		} catch(err) {
+			console.warn("Viewer refresh skipped (not connected to TS):", err);
+		}
 		loadUser();
+
+		// Update myNickname field from config
+		if(myNicknameInput) myNicknameInput.value = global.myNickname??"";
 	}
 
     function loadUser(){
@@ -559,6 +595,7 @@ async function setupAvatarManager(viewer){
             const nickname = this.value || undefined;
             UserConfig.config.global.myNickname = nickname;
             viewer.setMyNickname(nickname);
+            saveConfig().catch(err => console.error("myNickname save failed:", err));
             if(viewer.getMode() === "channel" && viewer.getChannelSelectMode() === "local") {
                 viewer.refreshViewer();
             }
@@ -591,6 +628,9 @@ async function setupAvatarManager(viewer){
 			form.append("talking", talkingUpload);
 		}
 
+		save.disabled = true;
+		save.textContent = "Saving...";
+
 		try{
 
 			const response = await fetch("/save-avatar",{
@@ -602,9 +642,13 @@ async function setupAvatarManager(viewer){
 				throw new Error("Save failed");
 			}
 
-			console.log("Save successful, refreshing viewer...");
+        console.log("Save successful, refreshing viewer...");
             selected.displayName = display ? display.value : selected.displayName;
             global.hideSelf = hideSelf && hideSelf.checked;
+            // Sync avatar URLs so saveConfig doesn't overwrite them
+            const nicknameLower = nickname.toLowerCase();
+            if (idleUpload) selected.idle = `/avatars/${nicknameLower}/idle.png`;
+            if (talkingUpload) selected.talking = `/avatars/${nicknameLower}/talking.png`;
             // Persist config to disk before refreshViewer reloads it
             await saveConfig();
             // clear file inputs and cropped blobs after successful save
@@ -612,12 +656,26 @@ async function setupAvatarManager(viewer){
             try{ if(talkingFile) talkingFile.value = ""; }catch(e){}
             delete window._croppedIdle;
             delete window._croppedTalking;
-            await refreshViewer();
-			console.log("Viewer refreshed");
+
+            // Invalidate SW cache for this user's avatars and config
+            await clearCacheForUser(nickname);
+
+            // Refresh viewer in-place (loads fresh config, creates new views)
+            try {
+                await refreshViewer();
+            } catch(e) {
+                console.warn("Viewer refresh failed:", e);
+            }
+
+			save.disabled = false;
+			save.textContent = "Save";
 
 		}catch(err){
 
 			console.error("SAVE ERROR:",err);
+
+			save.disabled = false;
+			save.textContent = "Save";
 
             alert(
                 `Saving avatar failed:\n${err?.message ?? err}`

@@ -1,11 +1,10 @@
-const cacheVersion = 1;
+const cacheVersion = 4;
 const currentCacheKey = `v${cacheVersion}`;
 
 const precacheResources = [
     "/",
     "/style.css",
     "/js/PreloadedElements.js",
-    "/js/Main.js",
     "/js/interface/Interface.js",
     "/js/ts/Handler.js",
     "/js/ts/Channel.js",
@@ -30,13 +29,21 @@ const precacheResources = [
 
 self.addEventListener("install", function(event) {
     event.waitUntil(addPrecacheResources());
+    self.skipWaiting();
 });
 
 self.addEventListener("activate", function(event) {
     event.waitUntil(deleteOldCaches());
+    clients.claim();
 });
 
 self.addEventListener("fetch", function(event) {
+    const url = new URL(event.request.url);
+    // Always fetch fresh for dynamic data and the main script
+    if(url.pathname.startsWith("/config/") || url.pathname.startsWith("/avatars/") || url.pathname.startsWith("/save-") || url.pathname === "/js/Main.js") {
+        event.respondWith(fromNetwork(event.request));
+        return;
+    }
     event.respondWith(fromCacheFirst(event.request));
 });
 
@@ -61,6 +68,19 @@ async function fromCacheFirst(request) {
         addToCache(request, fetchResponse.clone());
         return fetchResponse;
     } catch(error) {
+        return new Response("Network Error", {
+            status: 408,
+            headers: {"Content-Type": "text/plain"},
+        });
+    }
+}
+
+async function fromNetwork(request) {
+    try {
+        return await fetch(request, {cache: "no-store"});
+    } catch(error) {
+        const cached = await caches.match(request);
+        if(cached) return cached;
         return new Response("Network Error", {
             status: 408,
             headers: {"Content-Type": "text/plain"},
