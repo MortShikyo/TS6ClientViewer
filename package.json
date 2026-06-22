@@ -1,0 +1,72 @@
+{
+  "name": "ts6-reactive-overlay",
+  "version": "1.0.0",
+  "description": "TS6 Reactive Overlay — auto-follows the logged-in user's channel with avatar management",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.ts6reactive.overlay",
+    "productName": "TS6 Reactive Overlay",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "js/**/*",
+      "data/**/*",
+      "resources/**/*",
+      "index.html",
+      "style.css",
+      "manifest.json",
+      "service-worker.js",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "resources/img/audio_input.svg"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "TS6 Reactive Overlay"
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-portable.exe"
+    },
+    "extraResources": [
+      {
+        "from": "config",
+        "to": "config",
+        "filter": ["**/*"]
+      }
+    ]
+  },
+  "devDependencies": {
+    "electron": "^42.4.1",
+    "electron-builder": "^25.1.8"
+  },
+  "dependencies": {
+    "express": "^5.2.1",
+    "multer": "^2.2.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ZockerAxel/TS6ClientViewer.git"
+  },
+  "keywords": ["teamspeak", "overlay", "reactive", "ts6"],
+  "author": "Fabi",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/ZockerAxel/TS6ClientViewer/issues"
+  },
+  "homepage": "https://github.com/ZockerAxel/TS6ClientViewer#readme"
+}

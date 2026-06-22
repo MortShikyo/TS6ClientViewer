@@ -16,6 +16,11 @@ import { logger } from "../Logger.js";
  * @type {"active" | "by_name"}
  */
 
+/**
+ * @typedef ChannelSelectMode
+ * @type {"local" | "by_name"}
+ */
+
 export default class Viewer {
     #handler;
     
@@ -69,6 +74,14 @@ export default class Viewer {
     //@ts-ignore
     #localClientHidden;
     
+    /**@type {ChannelSelectMode} */
+    #channelSelectMode;
+    /**@type {*} */
+    #channelSelectModeOptions;
+    
+    /**@type {string | undefined} */
+    #myNickname;
+    
     /**@type {Server} */
     //@ts-ignore
     #server;
@@ -76,17 +89,21 @@ export default class Viewer {
     /**@type {ServerView | ChannelView | null} */
     #currentView = null;
     
+    /**@type {((server: Server) => void)[]} */
+    #serverChangeCallbacks = [];
+    
     /**
      * 
      * @param {Handler} handler
-     * @param {{mode: ViewerMode, serverSelectMode: ServerSelectMode, serverSelectModeOptions: *, scale: number, horizontalAlignment: string, verticalAlignment: string, localClientColorEnabled: boolean, channelHidden: boolean, silentClientsHidden: boolean, statusHidden: boolean, avatarsShown: boolean, spacersShown: boolean, emptyChannelsHidden: boolean, queryClientsShown: boolean, channelFollowed: boolean, followChannelName: string, awayMessageHidden: boolean, subChannelsShown: boolean, localClientHidden: boolean}} options 
+     * @param {{mode: ViewerMode, serverSelectMode: ServerSelectMode, serverSelectModeOptions: *, scale: number, horizontalAlignment: string, verticalAlignment: string, localClientColorEnabled: boolean, channelHidden: boolean, silentClientsHidden: boolean, statusHidden: boolean, avatarsShown: boolean, spacersShown: boolean, emptyChannelsHidden: boolean, queryClientsShown: boolean, channelFollowed: boolean, followChannelName: string, awayMessageHidden: boolean, subChannelsShown: boolean, localClientHidden: boolean, channelSelectMode: ChannelSelectMode, channelSelectModeOptions: *}} options 
      */
-    constructor(handler, {mode, serverSelectMode, serverSelectModeOptions, scale, horizontalAlignment, verticalAlignment, localClientColorEnabled, channelHidden, silentClientsHidden, statusHidden, avatarsShown, spacersShown, emptyChannelsHidden, queryClientsShown, channelFollowed, followChannelName, awayMessageHidden, subChannelsShown, localClientHidden}) {
+    constructor(handler, {mode, serverSelectMode, serverSelectModeOptions, scale, horizontalAlignment, verticalAlignment, localClientColorEnabled, channelHidden, silentClientsHidden, statusHidden, avatarsShown, spacersShown, emptyChannelsHidden, queryClientsShown, channelFollowed, followChannelName, awayMessageHidden, subChannelsShown, localClientHidden, channelSelectMode, channelSelectModeOptions, myNickname}) {
         this.#handler = handler;
         
         this.#mode = mode;
         this.#serverSelectMode = serverSelectMode;
         this.#serverSelectModeOptions = serverSelectModeOptions;
+        this.#myNickname = myNickname;
         this.setScale(scale);
         this.setHorizontalAlignment(horizontalAlignment);
         this.setVerticalAlignment(verticalAlignment);
@@ -103,6 +120,9 @@ export default class Viewer {
         this.setAwayMessageHidden(awayMessageHidden);
         this.setSubChannelsShown(subChannelsShown);
         this.setLocalClientHidden(localClientHidden);
+        
+        this.#channelSelectMode = channelSelectMode;
+        this.#channelSelectModeOptions = channelSelectModeOptions;
         
         this.#registerEvents();
         this.#addViewerChangeObserver();
@@ -123,9 +143,19 @@ export default class Viewer {
             server.onLocalClientMoved(function() {
                 if(self.getServer() !== server) return;
                 if(self.getMode() !== "channel") return;
+                if(self.getChannelSelectMode() !== "local") return;
                 
                 self.refreshViewer();
             });
+        });
+        
+        this.#handler.onAnyClientMove(function(client) {
+            if(self.getMode() !== "channel") return;
+            if(self.getChannelSelectMode() !== "local") return;
+            if(!self.#myNickname) return;
+            if(client.getNickname() === self.#myNickname) {
+                self.refreshViewer();
+            }
         });
     }
     
@@ -179,12 +209,28 @@ export default class Viewer {
         this.#server = server;
         
         if(changed) {
+            for(const callback of this.#serverChangeCallbacks) {
+                callback(server);
+            }
+            
             this.refreshViewer();
         }
     }
     
+    /**
+     * 
+     * @param {(server: Server) => void} callback 
+     */
+    onServerChange(callback) {
+        this.#serverChangeCallbacks.push(callback);
+    }
+    
     getServer() {
         return this.#server;
+    }
+    
+    getHandler() {
+        return this.#handler;
     }
     
     /**
@@ -192,10 +238,12 @@ export default class Viewer {
      * 
      * @param {ViewerMode} mode The new mode
      */
-    setMode(mode) {
+    setMode(mode, {refresh = true} = {}) {
         this.#mode = mode;
         
-        this.refreshViewer();
+        if(refresh) {
+            this.refreshViewer();
+        }
     }
     
     getMode() {
@@ -493,6 +541,33 @@ export default class Viewer {
         return this.#localClientHidden;
     }
     
+    /**
+     * Set the Channel Select Mode
+     * 
+     * @param {ChannelSelectMode} mode The Mode to use
+     * @param {*} options The Options
+     */
+    setChannelSelectMode(mode, options = {}) {
+        this.#channelSelectMode = mode;
+        this.#channelSelectModeOptions = options;
+    }
+    
+    getChannelSelectMode() {
+        return this.#channelSelectMode;
+    }
+    
+    getChannelSelectModeOptions() {
+        return this.#channelSelectModeOptions;
+    }
+    
+    setMyNickname(nickname) {
+        this.#myNickname = nickname;
+    }
+    
+    getMyNickname() {
+        return this.#myNickname;
+    }
+    
     refreshViewer() {
         switch(this.#mode) {
             case "tree":
@@ -532,13 +607,30 @@ export default class Viewer {
         hintScreenDiv.classList.add("hidden");
         
         const server = this.getServer();
-        const client = server.getLocalClient();
         
-        if(client === null) throw new Error("No Local Client found");
+        let channel;
         
-        const channel = client.getChannel();
-        
-        if(channel === null) throw new Error("Channel of Local Client not found");;
+        switch(this.#channelSelectMode) {
+            case "by_name": {
+                const channelName = this.#channelSelectModeOptions.name;
+                channel = server.getChannelByName(channelName);
+                if(channel === null) throw new Error(`Channel '${channelName}' not found`);
+                break;
+            }
+            default: {
+                let client = null;
+                if(this.#myNickname) {
+                    client = server.getClientByNickname(this.#myNickname);
+                }
+                if(!client) {
+                    client = server.getLocalClient();
+                }
+                if(client === null) throw new Error("No Local Client found");
+                channel = client.getChannel();
+                if(channel === null) throw new Error("Channel of Local Client not found");
+                break;
+            }
+        }
         
         const channelView = new ChannelView(this, null, channel);
         this.#currentView = channelView;

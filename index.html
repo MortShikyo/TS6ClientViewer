@@ -1,234 +1,374 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <title>TS6 Client Viewer</title>
-        
-        <link rel="shortcut icon" href="/resources/img/audio_input.svg" type="image/svg">
-        <link rel="manifest" href="/manifest.json">
-        
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        
-        <link rel="stylesheet" href="/resources/font/roboto/font-family.css">
-        <link rel="stylesheet" href="/style.css">
-        
-        <script type="module" src="/js/Main.js"></script>
-    </head>
-    <body>
-        <main>
-            <div id="viewer">
-                
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>TS Reactive Overlay</title>
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <link
+        rel="shortcut icon"
+        href="/resources/img/audio_input.svg"
+        type="image/svg"
+    >
+
+    <link
+        rel="manifest"
+        href="/manifest.json"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/resources/font/roboto/font-family.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/style.css"
+    >
+
+    <script
+        type="module"
+        src="/js/Main.js"
+    ></script>
+
+</head>
+
+<body>
+
+<main>
+
+    <div id="viewer"></div>
+
+    <div id="hint_screen">
+
+        <p>Connecting…</p>
+
+        <p>
+            Allow TeamSpeak Remote App access.
+        </p>
+
+        <img
+            src="/resources/img/hint/accept_authorization.png"
+        >
+
+    </div>
+
+    <div id="interface">
+
+        <div id="interface_box">
+
+            <h2>Reactive Overlay</h2>
+
+            <!-- ALLE PFLICHTFELDER VERSTECKT -->
+
+            <div hidden>
+
+                <input id="use_custom_id">
+
+                <input id="app_custom_id">
+
+                <input id="app_port" value="5899">
+
+                <select id="display_mode">
+                    <option selected value="browser">
+                        browser
+                    </option>
+                </select>
+
+                <select id="mode">
+                    <option selected value="tree">
+                        tree
+                    </option>
+                </select>
+
+                <select id="server">
+                    <option selected value="active">
+                        active
+                    </option>
+                </select>
+
+                <input
+                    id="server_name"
+                    value=""
+                >
+
+                <select id="server_list"></select>
+
+                <select id="alignment">
+                    <option
+                        selected
+                        value="start-top"
+                    >
+                        start-top
+                    </option>
+                </select>
+
+                <input id="hide_channel"
+						type="checkbox"
+						checked="checked"
+					>
+
+                <input id="show_subchannels">
+
+                <input id="follow_channel">
+
+                <input id="follow_specific_channel">
+
+                <input
+                    id="follow_channel_name"
+                    value=""
+                >
+
+                <input
+						id="hide_status"
+						type="checkbox"
+					>
+
+                <input id="hide_away_message">
+
+                <input
+					id="only_talking"
+					type="checkbox"
+				>
+
+                <input
+                    id="show_avatars"
+					type="checkbox"
+					checked="checked"
+                >
+
+                <input
+					id="hide_empty"
+					type="checkbox"
+				>
+
+                <input id="show_spacers">
+
+                <input id="hide_local_client">
+
+                <input id="disable_local_client_color">
+
+                <input id="show_query_clients">
+
+                <select id="channel_mode">
+                    <option selected value="local">
+                        local
+                    </option>
+                    <option value="by_name">
+                        by_name
+                    </option>
+                </select>
+
+                <input
+                    id="channel_name"
+                    value=""
+                >
+
+                <select id="channel_list"></select>
+
+                <input
+                    id="scale_slider"
+                    value="1"
+                >
+
+                <input
+                    id="scale"
+                    value="1"
+                >
+
             </div>
-            <div id="hint_screen">
-                <p>Connecting ...</p>
-                
-                <p>If you are stuck on this screen, make sure to allow the Remote App in your TeamSpeak 6 Client. (see your notifications)</p>
-                <img src="/resources/img/hint/accept_authorization.png" alt="The Image shows an image the top left corner of a TeamSpeak 6 Client. The Notification Area is expanded and shows an authorization request from the Client Viewer.">
-                <p class="browser_only">If there is no notification, check your Remote App Settings in your TeamSpeak 6 Client.</p>
-                <img class="browser_only" src="/resources/img/hint/remote_app_settings.png" alt="The Image shows the Remote Apps Page in the TeamSpeak 6 Client Settings. The Settings 'Enabled' and 'Port' aswell ass the section 'Permission Requests' are outlined in red.">
-            </div>
-            <div id="interface">
-                <div id="interface_box">
-                    <h2>Customization</h2>
-                    
-                    <section>
-                        <h3>App Settings</h3>
-                        
-                        <div class="line">
-                            <label for="app_custom_id">Custom ID</label>
-                            <input type="checkbox" name="use_custom_id" id="use_custom_id">
-                            <input type="number" name="custom_id" id="app_custom_id" disabled>
-                            
-                            <div class="hint">If you have multiple instances of the Viewer open (e.g. in different browsers), they all need to have a unique ID.</div>
-                        </div>
-                        
-                        <div class="line">
-                            <label for="app_port">Remote App Port</label>
-                            <input type="number" name="app_port" id="app_port" value="5899" placeholder="Enter Remote App Port">
-                            
-                            <div class="hint">Set this value to the same as your Remote App Port Setting in your TeamSpeak 6 Client (default: 5899)</div>
-                        </div>
-                    </section>
-                    
-                    <section>
-                        <h3>Viewer Settings</h3>
-                        
-                        <section>
-                            <h4>General</h4>
-                            
-                            <div class="line">
-                                <label for="display_mode">Display Mode</label>
-                                <select name="display_mode" id="display_mode">
-                                    <option value="standalone">Standalone</option>
-                                    <option value="browser">With Interface</option>
-                                </select>
-                                
-                                <div class="hint">Set the Display Mode (With Interface = Customization Interface, Standalone = No Customization Interface).</div>
-                            </div>
-                            
-                            <div class="line">
-                                <label for="mode">Viewer Mode</label>
-                                <select name="mode" id="mode">
-                                    <option value="tree">Show Server Tree</option>
-                                    <option value="channel">Show Channel</option>
-                                </select>
-                                
-                                <div class="hint">Set whether to show the entire server tree or just your own channel.</div>
-                            </div>
-                            
-                            <div class="line">
-                                <label for="server">Server Selection</label>
-                                <select name="server" id="server">
-                                    <option value="active">Auto</option>
-                                    <option value="by_name">By Name</option>
-                                </select>
-                                
-                                <div class="hint">Set how the displayed server is chosen.</div>
-                            </div>
-                            
-                            <div class="line">
-                                <label for="server_name">Server Name</label>
-                                <input name="server_name" id="server_name" placeholder="Enter Server Name" disabled>
-                                <select name="server_list" id="server_list" disabled>
-                                    <option value="">Select Server</option>
-                                </select>
-                                
-                                <div class="hint">The Server Name to use. Only if Server Selection is set to "By Name".</div>
-                            </div>
-                            
-                            <div class="line">
-                                <label for="alignment">Alignment</label>
-                                <select name="alignment" id="alignment">
-                                    <option value="start-top">Top Left</option>
-                                    <option value="end-top">Top Right</option>
-                                    <option value="start-bottom">Bottom Left</option>
-                                    <option value="end-bottom">Bottom Right</option>
-                                </select>
-                                
-                                <div class="hint">Which corner to align the Viewer with</div>
-                            </div>
-                        </section>
-                        
-                        <section>
-                            <h4>Channels</h4>
-                            
-                            <div class="line hidden">
-                                <label for="hide_channel">Hide Channel</label>
-                                <input type="checkbox" name="hide_channel" id="hide_channel">
-                                
-                                <div class="hint">Hides the Channel if ticked.<br>Only for Viewer Mode "Show Channel".</div>
-                            </div>
-                            
-                            <div class="line hidden">
-                                <label for="show_subchannels">Show Subchannels</label>
-                                <input type="checkbox" name="show_subchannels" id="show_subchannels">
-                                
-                                <div class="hint">Shows Subchannels if ticked.<br>Only for Viewer Mode "Show Channel".</div>
-                            </div>
-                            
-                            <div class="line">
-                                <label for="follow_channel">Follow Own Channel</label>
-                                <input type="checkbox" name="follow_channel" id="follow_channel">
-                                
-                                <div class="hint">Will always keep the Channel you're in as close to the top of the Viewer as possible by scrolling to it.<br>Only for Viewer Mode "Show Server Tree".</div>
-                            </div>
-                            
-                            <div class="line">
-                                <label for="follow_specific_channel">Follow Specific Channel</label>
-                                <input type="checkbox" name="follow_specific_channel" id="follow_specific_channel">
-                                <input type="text" name="follow_channel_name" id="follow_channel_name" placeholder="Channel Name" disabled>
-                                
-                                <div class="hint">Will always keep the selected Channel in as close to the top of the Viewer as possible by scrolling to it.<br>Only for Viewer Mode "Show Server Tree".</div>
-                            </div>
-                            
-                            <div class="line">
-                                <label for="hide_empty">Hide empty Channels</label>
-                                <input type="checkbox" name="hide_empty" id="hide_empty">
-                                
-                                <div class="hint">Hides Channels without clients in them.</div>
-                            </div>
-                            
-                            <div class="line">
-                                <label for="show_spacers">Show Spacer Channels</label>
-                                <input type="checkbox" name="show_spacers" id="show_spacers">
-                                
-                                <div class="hint">Shows Spacer Channels (does not support special formatting)</div>
-                            </div>
-                        </section>
-                        
-                        <section>
-                            <h4>Clients</h4>
-                            
-                            <div class="line">
-                                <label for="hide_status">Hide Status</label>
-                                <input type="checkbox" name="hide_status" id="hide_status">
-                                
-                                <div class="hint">Hides the Status of Clients. Only their name will appear.</div>
-                            </div>
-                            
-                            <div class="line">
-                                <label for="hide_away_message">Hide Away Message</label>
-                                <input type="checkbox" name="hide_away_message" id="hide_away_message">
-                                
-                                <div class="hint">Hides the Away Message that Clients can set.</div>
-                            </div>
-                            
-                            <div class="line">
-                                <label for="only_talking">Only show talking Clients</label>
-                                <input type="checkbox" name="only_talking" id="only_talking">
-                                
-                                <div class="hint">Only shows Clients that are talking.</div>
-                            </div>
-                            
-                            <div class="line">
-                                <label for="show_avatars">Show myTeamSpeak Avatars</label>
-                                <input type="checkbox" name="show_avatars" id="show_avatars">
-                                
-                                <div class="hint">Whether to display myTeamSpeak Avatars instead of the Blue Dot.</div>
-                            </div>
-                            
-                            <div class="line">
-                                <label for="hide_local_client">Hide local Client</label>
-                                <input type="checkbox" name="hide_local_client" id="hide_local_client">
-                                
-                                <div class="hint">Hides the local Client from the Viewer.</div>
-                            </div>
-                            
-                            <div class="line">
-                                <label for="disable_local_client_color">Disable local Client Color</label>
-                                <input type="checkbox" name="disable_local_client_color" id="disable_local_client_color">
-                                
-                                <div class="hint">Shows local Client in same color as other Clients.</div>
-                            </div>
-                            
-                            <div class="line">
-                                <label for="show_query_clients">Show Server Query Clients</label>
-                                <input type="checkbox" name="show_query_clients" id="show_query_clients">
-                                
-                                <div class="hint">Shows Server Query Clients.</div>
-                            </div>
-                        </section>
-                        
-                        <div class="line">
-                            <label for="scale">Scale</label>
-                            <input type="range" name="scale_slider" id="scale_slider" min="0.1", max="4" step="0.1" value="1">
-                            <input type="number" name="scale" id="scale" min="0" value="1">
-                            
-                            <div class="hint">Scale the entire Viewer.</div>
-                        </div>
-                    </section>
-                    
-                    <section>
-                        <h3>Export</h3>
-                        
-                        <p>Use this URL to view with the chosen settings. You can then use it in a Browser Source in OBS for example.</p>
-                        
-                        <div id="interface_url_wrapper">
-                            <output id="interface_generated_url"></output>
-                        </div>
-                    </section>
+
+            <!-- SICHTBARE UI -->
+
+            <section>
+
+                <h3>Overlay</h3>
+
+                <div class="line">
+
+                    <label>
+                        Reactive
+                    </label>
+
+                    <input
+                        id="reactive_mode"
+                        type="checkbox"
+                        checked
+                    >
+
+                </div>
+
+                <div class="line">
+
+                    <label>
+                        Names
+                    </label>
+
+                    <input
+                        id="show_names"
+                        type="checkbox"
+                        checked
+                    >
+
+                </div>
+
+                <div class="line">
+
+                    <label>
+                        Avatar Size
+                    </label>
+
+                    <input
+                        id="avatar_size"
+                        type="number"
+                        value="220"
+                    >
+
+                </div>
+
+                <div class="line">
+                    <label>Dark Theme</label>
+                    <input id="dark_theme" type="checkbox" checked>
+                </div>
+
+            </section>
+
+			<section>
+
+				<h3>Avatar Manager</h3>
+				<div class="line">
+					<label>
+						My Nickname
+					</label>
+					<input
+						id="my_nickname"
+						type="text"
+						placeholder="Your TeamSpeak nickname">
+				</div>
+				<div class="line">
+					<label>
+						Search
+					</label>
+					<input
+						id="avatar_search"
+						type="text"
+						placeholder="Filter users...">
+				</div>
+				<div class="line">
+					<label>
+						User
+					</label>
+					<select id="avatar_user">
+						<option selected>
+							Select user
+						</option>
+					</select>
+				</div>
+				<div class="line">
+					<button id="avatar_scan">Scan Server</button>
+				</div>
+
+				<div class="line">
+					<label>
+						Display Name
+					</label>
+					<input
+						id="avatar_display_name"
+						type="text"
+						placeholder="Nickname">
+				</div>
+
+				<div class="line">
+					<label>
+						Idle Image
+					</label>
+					<input
+						id="avatar_idle_file"
+						type="file"
+						accept="image/*">
+				</div>
+				
+				<div id="avatar_idle_drop" class="avatar_drop">
+					Drop Idle Image
+				</div>
+
+				<div class="avatar_preview">
+					<img id="avatar_idle_preview">
+				</div>
+
+				<div class="line">
+					<label>
+						Talking Image
+					</label>
+					<input
+						id="avatar_talking_file"
+						type="file"
+						accept="image/*">
+				</div>
+
+				<div class="avatar_preview">
+					<img id="avatar_talking_preview">
+				</div>
+
+				<div id="avatar_talking_drop" class="avatar_drop">
+					Drop Talking Image
+				</div>
+
+				<div class="line">
+					<label>
+						Hide Myself
+					</label>
+					<input
+						id="hide_self"
+						type="checkbox">
+				</div>
+				
+				<div class="line">
+					<button id="save_avatar_settings">Save</button>
+				</div>
+				<div class="line">
+					<button id="avatar_export">Export Config</button>
+					<button id="avatar_import">Import Config</button>
+					<input
+						id="avatar_import_file"
+						type="file"
+						accept=".json"
+						hidden>
+				</div>
+			</section>
+
+            <section>
+				<h3>OBS URL</h3>
+				<div id="interface_url_wrapper">
+					<output id="interface_generated_url">http://localhost:8080/obs</output>
+				</div>
+			</section>
+        </div>
+    </div>
+
+    <div id="crop_modal" class="crop-modal hidden">
+        <div class="crop-modal-backdrop"></div>
+        <div class="crop-modal-content">
+            <h3>Crop Image</h3>
+            <div class="crop-container">
+                <img id="crop_image" src="">
+                <div id="crop_selection" class="crop-selection">
+                    <div id="crop_handle" class="crop-handle"></div>
                 </div>
             </div>
-        </main>
-    </body>
+            <div class="crop-actions">
+                <button id="crop_apply">Apply</button>
+                <button id="crop_cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
 </html>

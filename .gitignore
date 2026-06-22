@@ -1,0 +1,6 @@
+node_modules/
+temp/
+avatars/
+config/users.json
+release/
+*.log

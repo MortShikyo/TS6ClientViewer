@@ -351,6 +351,27 @@ export default class Channel {
     }
     
     /**
+     * Searches for a Channel by name in this channel and all it's nested subchannels. Checks itself.
+     * 
+     * @param {string} name The Channel Name
+     * @returns {Channel | null} The Channel. Returns null if no channel matching the provided name was found.
+     */
+    getChannelByName(name) {
+        if(this.getDisplayName() === name) return this;
+
+        for(const channel of this.#subChannels) {
+            if(channel.getDisplayName() === name) return channel;
+        }
+
+        for(const channel of this.#subChannels) {
+            const recursiveChannel = channel.getChannelByName(name);
+            if(recursiveChannel !== null) return recursiveChannel;
+        }
+
+        return null;
+    }
+
+    /**
      * Searches for the Client by the specified ID in this Channel and all it's nested subchannels
      * 
      * @param {number} id The Client ID
@@ -363,6 +384,25 @@ export default class Channel {
         
         for(const channel of this.#subChannels) {
             const client = channel.getClient(id);
+            if(client !== null) return client;
+        }
+        
+        return null;
+    }
+    
+    /**
+     * Searches for a Client by nickname in this Channel and all subchannels
+     * 
+     * @param {string} nickname The nickname to find
+     * @returns {Client | null} The Client or null
+     */
+    getClientByNickname(nickname) {
+        for(const client of this.#clients) {
+            if(client.getNickname() === nickname) return client;
+        }
+        
+        for(const channel of this.#subChannels) {
+            const client = channel.getClientByNickname(nickname);
             if(client !== null) return client;
         }
         

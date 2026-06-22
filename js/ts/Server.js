@@ -44,6 +44,20 @@ export default class Server {
         return this.#localClient;
     }
     
+    getAllClients() {
+        const clients = [];
+        const collect = (channel) => {
+            for(const client of channel.getClients()) {
+                clients.push(client);
+            }
+            for(const sub of channel.getSubChannels()) {
+                collect(sub);
+            }
+        };
+        collect(this.#rootChannel);
+        return clients;
+    }
+    
     getRootChannel() {
         return this.#rootChannel;
     }
@@ -59,6 +73,16 @@ export default class Server {
     }
     
     /**
+     * Searches for a Channel by name
+     * 
+     * @param {string} name The Channel Name
+     * @returns {Channel | null} The Channel. Returns null if no channel matching the provided name was found.
+     */
+    getChannelByName(name) {
+        return this.#rootChannel.getChannelByName(name);
+    }
+
+    /**
      * Searches for the Client by the specified ID in this Channel and all it's nested subchannels
      * 
      * @param {number} id The Client ID
@@ -66,6 +90,10 @@ export default class Server {
      */
     getClient(id) {
         return this.#rootChannel.getClient(id);
+    }
+    
+    getClientByNickname(nickname) {
+        return this.#rootChannel.getClientByNickname(nickname);
     }
     
     /**

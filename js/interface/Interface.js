@@ -1,5 +1,5 @@
 //@ts-check
-import { interfaceAlignment, interfaceCustomAppId, interfaceDisableLocalClientColor, interfaceDisplayMode, interfaceDiv, interfaceHideChannel, interfaceHideEmpty, interfaceHideStatus, interfaceOnlyTalking, interfaceGeneratedUrl, interfaceScaleSlider, interfaceServer, interfaceServerList, interfaceServerName, interfaceShowAvatars, interfaceShowQueryClients, interfaceShowSpacers, interfaceUseCustomId, interfaceViewerMode, interfaceAppPort, interfaceScale, interfaceFollowChannel, interfaceHideAwayMessage, viewerDiv, hintScreenDiv, interfaceFollowChannelName, interfaceFollowSpecificChannel, interfaceShowSubchannels, interfaceHideLocalClient } from "../PreloadedElements.js";
+import { interfaceAlignment, interfaceCustomAppId, interfaceDisableLocalClientColor, interfaceDisplayMode, interfaceDiv, interfaceHideChannel, interfaceHideEmpty, interfaceHideStatus, interfaceOnlyTalking, interfaceGeneratedUrl, interfaceScaleSlider, interfaceServer, interfaceServerList, interfaceServerName, interfaceShowAvatars, interfaceShowQueryClients, interfaceShowSpacers, interfaceUseCustomId, interfaceViewerMode, interfaceAppPort, interfaceScale, interfaceFollowChannel, interfaceHideAwayMessage, viewerDiv, hintScreenDiv, interfaceFollowChannelName, interfaceFollowSpecificChannel, interfaceShowSubchannels, interfaceHideLocalClient, interfaceChannelMode, interfaceChannelName, interfaceChannelList } from "../PreloadedElements.js";
 import Handler from "../ts/Handler.js";
 import Server from "../ts/Server.js";
 import Viewer from "../viewer/Viewer.js";
@@ -12,9 +12,9 @@ export default class Interface {
      * 
      * @param {Handler} handler
      * @param {Viewer} viewer 
-     * @param {{customId: string | undefined, appPort: number, mode: import("../viewer/Viewer.js").ViewerMode, serverSelectMode: import("../viewer/Viewer.js").ServerSelectMode, serverSelectModeOptions: *, scale: number, horizontalAlignment: string, verticalAlignment: string, localClientColorEnabled: boolean, channelHidden: boolean, silentClientsHidden: boolean, statusHidden: boolean, avatarsShown: boolean, spacersShown: boolean, emptyChannelsHidden: boolean, queryClientsShown: boolean, channelFollowed: boolean, followChannelName: string, awayMessageHidden: boolean, subChannelsShown: boolean, localClientHidden: boolean}} prefillOptions 
+     * @param {{customId: string | undefined, appPort: number, mode: import("../viewer/Viewer.js").ViewerMode, serverSelectMode: import("../viewer/Viewer.js").ServerSelectMode, serverSelectModeOptions: *, scale: number, horizontalAlignment: string, verticalAlignment: string, localClientColorEnabled: boolean, channelHidden: boolean, silentClientsHidden: boolean, statusHidden: boolean, avatarsShown: boolean, spacersShown: boolean, emptyChannelsHidden: boolean, queryClientsShown: boolean, channelFollowed: boolean, followChannelName: string, awayMessageHidden: boolean, subChannelsShown: boolean, localClientHidden: boolean, channelSelectMode: import("../viewer/Viewer.js").ChannelSelectMode, channelSelectModeOptions: *}} prefillOptions 
      */
-    constructor(handler, viewer, {customId, appPort, mode, serverSelectMode, serverSelectModeOptions, scale, horizontalAlignment, verticalAlignment, localClientColorEnabled, channelHidden, silentClientsHidden, statusHidden, avatarsShown, spacersShown, emptyChannelsHidden, queryClientsShown, channelFollowed, followChannelName, awayMessageHidden, subChannelsShown, localClientHidden}) {
+    constructor(handler, viewer, {customId, appPort, mode, serverSelectMode, serverSelectModeOptions, scale, horizontalAlignment, verticalAlignment, localClientColorEnabled, channelHidden, silentClientsHidden, statusHidden, avatarsShown, spacersShown, emptyChannelsHidden, queryClientsShown, channelFollowed, followChannelName, awayMessageHidden, subChannelsShown, localClientHidden, channelSelectMode, channelSelectModeOptions}) {
         this.#handler = handler;
         this.#viewer = viewer;
         
@@ -48,6 +48,9 @@ export default class Interface {
         interfaceShowSubchannels.parentElement?.classList.toggle("hidden", !subChannelsHideable);
         interfaceFollowChannel.parentElement?.classList.toggle("hidden", !channelFollowable);
         interfaceFollowChannelName.parentElement?.classList.toggle("hidden", !channelFollowable);
+        interfaceChannelMode.parentElement?.classList.toggle("hidden", !channelHideable);
+        interfaceChannelName.parentElement?.classList.toggle("hidden", !channelHideable || channelSelectMode !== "by_name");
+        interfaceChannelList.parentElement?.classList.toggle("hidden", !channelHideable || channelSelectMode !== "by_name");
         
         interfaceHideStatus.checked = statusHidden;
         interfaceHideAwayMessage.checked = awayMessageHidden;
@@ -65,6 +68,14 @@ export default class Interface {
         interfaceScaleSlider.value = `${Math.max(0, Math.min(4, scale))}`;
         interfaceScale.value = `${scale}`;
         
+        interfaceChannelMode.value = channelSelectMode;
+        const channelNameChoosable = channelSelectMode === "by_name";
+        interfaceChannelName.disabled = !channelNameChoosable;
+        interfaceChannelList.disabled = !channelNameChoosable;
+        if(channelSelectMode === "by_name") {
+            interfaceChannelName.value = channelSelectModeOptions.name;
+        }
+        
         //Init
         this.#init();
     }
@@ -80,8 +91,13 @@ export default class Interface {
             self.#registerServer(server);
         });
         
+        this.#viewer.onServerChange(function() {
+            self.#populateChannelList();
+        });
+        
         this.#initDynamicInterface();
         this.#initPreviewUpdater();
+        this.#populateChannelList();
         this.updateGeneratedURL();
     }
     
@@ -105,6 +121,8 @@ export default class Interface {
             
             interfaceServerName.disabled = !serverNameChoosable;
             interfaceServerList.disabled = !serverNameChoosable;
+            
+            self.#populateChannelList();
         });
         
         interfaceServerList.addEventListener("change", function() {
@@ -112,6 +130,7 @@ export default class Interface {
             
             self.#viewer.setServerSelectMode("by_name", {name: interfaceServerList.value});
             
+            self.#populateChannelList();
             self.updateGeneratedURL();
         });
         
@@ -124,6 +143,9 @@ export default class Interface {
             interfaceShowSubchannels.parentElement?.classList.toggle("hidden", !subChannelsHideable);
             interfaceFollowChannel.parentElement?.classList.toggle("hidden", !channelFollowable);
             interfaceFollowChannelName.parentElement?.classList.toggle("hidden", !channelFollowable);
+            interfaceChannelMode.parentElement?.classList.toggle("hidden", !channelHideable);
+            interfaceChannelName.parentElement?.classList.toggle("hidden", !channelHideable || interfaceChannelMode.value !== "by_name");
+            interfaceChannelList.parentElement?.classList.toggle("hidden", !channelHideable || interfaceChannelMode.value !== "by_name");
         });
         
         interfaceFollowChannel.addEventListener("change", function() {
@@ -160,6 +182,32 @@ export default class Interface {
             
             interfaceScaleSlider.value = `${Math.max(0, Math.min(4, scale))}`;
         });
+        
+        interfaceChannelMode.addEventListener("change", function() {
+            const channelNameChoosable = interfaceChannelMode.value === "by_name";
+            
+            interfaceChannelName.disabled = !channelNameChoosable;
+            interfaceChannelList.disabled = !channelNameChoosable;
+            
+            interfaceChannelName.parentElement?.classList.toggle("hidden", !channelNameChoosable);
+            interfaceChannelList.parentElement?.classList.toggle("hidden", !channelNameChoosable);
+            
+            self.#populateChannelList();
+            
+            if(channelNameChoosable && interfaceChannelName.value === "" && interfaceChannelList.options.length > 0) {
+                interfaceChannelName.value = interfaceChannelList.options[0].value;
+                interfaceChannelList.value = interfaceChannelList.options[0].value;
+            }
+        });
+        
+        interfaceChannelList.addEventListener("change", function() {
+            interfaceChannelName.value = interfaceChannelList.value;
+            
+            self.#viewer.setChannelSelectMode("by_name", {name: interfaceChannelList.value});
+            self.#viewer.refreshViewer();
+            
+            self.updateGeneratedURL();
+        });
     }
     
     #initPreviewUpdater() {
@@ -192,6 +240,7 @@ export default class Interface {
             //@ts-ignore
             self.#viewer.setServerSelectMode(this.value, {name: interfaceServerName.value});
             
+            self.#populateChannelList();
             self.updateGeneratedURL();
         });
         
@@ -245,6 +294,27 @@ export default class Interface {
         interfaceHideAwayMessage.addEventListener("change", function() {
             self.#viewer.setAwayMessageHidden(this.checked);
             
+            self.updateGeneratedURL();
+        });
+        
+        interfaceChannelMode.addEventListener("change", function() {
+            const mode = this.value;
+            let channelName = interfaceChannelName.value;
+            
+            if(mode === "by_name" && channelName === "" && interfaceChannelList.options.length > 0) {
+                channelName = interfaceChannelList.options[0].value;
+                interfaceChannelName.value = channelName;
+                interfaceChannelList.value = channelName;
+            }
+            
+            //@ts-ignore
+            self.#viewer.setChannelSelectMode(mode, {name: channelName});
+            self.#viewer.refreshViewer();
+            
+            self.updateGeneratedURL();
+        });
+        
+        interfaceChannelList.addEventListener("change", function() {
             self.updateGeneratedURL();
         });
         
@@ -324,6 +394,8 @@ export default class Interface {
         urlComponents.push(`server=${this.#viewer.getServerSelectMode()}`);
         if(this.#viewer.getServerSelectMode() === "by_name") urlComponents.push(`server_options=${JSON.stringify(this.#viewer.getServerSelectModeOptions())}`);
         urlComponents.push(`align=${this.#viewer.getHorizontalAlignment()}-${this.#viewer.getVerticalAlignment()}`);
+        if(this.#viewer.getMode() === "channel" && this.#viewer.getChannelSelectMode() !== "local") urlComponents.push(`channel=${this.#viewer.getChannelSelectMode()}`);
+        if(this.#viewer.getMode() === "channel" && this.#viewer.getChannelSelectMode() === "by_name") urlComponents.push(`channel_options=${JSON.stringify(this.#viewer.getChannelSelectModeOptions())}`);
         if(this.#viewer.getMode() === "channel" && this.#viewer.isChannelHidden()) urlComponents.push(`hide_channel`);
         if(this.#viewer.getMode() === "channel" && this.#viewer.isSubChannelsShown()) urlComponents.push(`show_subchannels`);
         if(this.#viewer.getMode() === "tree" && this.#viewer.isChannelFollowed()) urlComponents.push(`follow_channel`);
@@ -353,6 +425,8 @@ export default class Interface {
      * @param {Server} server The Server to register
      */
     #registerServer(server) {
+        const self = this;
+        
         for(const existingOption of interfaceServerList.options) {
             if(existingOption.value === server.getName()) return;//Prevent duplicates
         }
@@ -362,6 +436,54 @@ export default class Interface {
         option.textContent = server.getName();
         
         interfaceServerList.appendChild(option);
+        
+        server.getRootChannel().onSubChannelAdd(function() {
+            self.#populateChannelList();
+        });
+        
+        server.getRootChannel().onSubChannelRemove(function() {
+            self.#populateChannelList();
+        });
+        
+        this.#populateChannelList();
+    }
+    
+    #populateChannelList() {
+        const server = this.#viewer.getServer();
+        if(!server) return;
+        
+        const channelNames = [];
+        const collectChannels = function(channel) {
+            channelNames.push(channel.getDisplayName());
+            for(const subChannel of channel.getSubChannels()) {
+                collectChannels(subChannel);
+            }
+        };
+        collectChannels(server.getRootChannel());
+        
+        const populateSelect = function(select) {
+            const previousValue = select.value;
+            select.innerHTML = "";
+            
+            for(const name of channelNames) {
+                const option = document.createElement("option");
+                option.value = name;
+                option.textContent = name;
+                select.appendChild(option);
+            }
+            
+            //Re-select previously selected name if it exists
+            if(previousValue !== "") {
+                for(const option of select.options) {
+                    if(option.value === previousValue) {
+                        select.value = option.value;
+                        break;
+                    }
+                }
+            }
+        };
+        
+        populateSelect(interfaceChannelList);
     }
     
     getViewer() {

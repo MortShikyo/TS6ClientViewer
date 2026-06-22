@@ -49,6 +49,15 @@ export const interfaceShowSpacers = preload("#show_spacers", HTMLInputElement);
 export const interfaceHideLocalClient = preload("#hide_local_client", HTMLInputElement);
 export const interfaceDisableLocalClientColor = preload("#disable_local_client_color", HTMLInputElement);
 export const interfaceShowQueryClients = preload("#show_query_clients", HTMLInputElement);
+export const interfaceChannelMode = preload("#channel_mode", HTMLSelectElement);
+export const interfaceChannelName = preload("#channel_name", HTMLInputElement);
+export const interfaceChannelList = preload("#channel_list", HTMLSelectElement);
 export const interfaceScaleSlider = preload("#scale_slider", HTMLInputElement);
 export const interfaceScale = preload("#scale", HTMLInputElement);
 export const interfaceGeneratedUrl = preload("#interface_generated_url", HTMLOutputElement);
+//Avatar Manager
+export const avatarSearch = preload("#avatar_search", HTMLInputElement);
+export const avatarScan = preload("#avatar_scan", HTMLButtonElement);
+export const avatarExport = preload("#avatar_export", HTMLButtonElement);
+export const avatarImport = preload("#avatar_import", HTMLButtonElement);
+export const avatarImportFile = preload("#avatar_import_file", HTMLInputElement);

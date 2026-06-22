@@ -3,6 +3,9 @@ import Client from "../ts/Client.js";
 import ChannelView from "./ChannelView.js";
 import View from "./View.js";
 import Viewer from "./Viewer.js";
+import AvatarResolver from "./AvatarResolver.js";
+console.log("AvatarResolver loaded",AvatarResolver);
+import UserConfig from "./UserConfig.js";
 
 const CLIENT_STATUSES = [
     "hardware_muted",
@@ -50,23 +53,75 @@ export default class ClientView extends View {
     }
     
     #registerEvents() {
+        // Load user config and refresh view when it changes
+        UserConfig.load();
+        document.addEventListener("userconfig:loaded", async () => {
+            // refresh display name and avatar when user config is (re)loaded
+            const user = UserConfig.getUser(this.#client.getNickname());
+            const global = UserConfig.getGlobal();
+
+            if(this.#nicknameElement){
+                this.#nicknameElement.textContent = user?.displayName ?? this.#client.getNickname();
+            }
+
+            if(this.#element){
+                await AvatarResolver.load();
+                const avatar = AvatarResolver.getAvatar(this.#client.getNickname(), this.#client.isTalking());
+                if(avatar && user?.showAvatar !== false){
+                    this.#element.classList.add("has_avatar");
+                    this.#element.style.setProperty("--avatar", `url("${avatar}")`);
+                } else if(this.#client.getAvatarUrl()) {
+                    this.#element.classList.add("has_avatar");
+                    this.#element.style.setProperty("--avatar", `url("${this.#client.getAvatarUrl()}")`);
+                }
+
+                const isSelf = this.#client.isLocalClient() || (global.myNickname && this.#client.getNickname() === global.myNickname);
+                if((user && user.enabled === false) || (global.hideSelf && isSelf)){
+                    this.#element.style.display = "none";
+                } else {
+                    this.#element.style.display = "";
+                }
+            }
+        });
         const self = this;
         
-		this.#element.classList.toggle(
-			"talking",
-			this.#client.isTalking()
-		);
-		
         this.#client.onStatusChanged(function() {
             self.updateStatus();
         });
         
-		this.#client.onTalkingChange(function(newValue) {
-			self.#element.classList.toggle(
-				"talking",
-				newValue
+	this.#client.onTalkingChange(async function(newValue){
+
+		console.log("TALK",self.#client.getNickname(),newValue);
+
+		await AvatarResolver.load();
+
+		if(!self.#element)
+		return;
+
+		const avatar = AvatarResolver.getAvatar(
+			self.#client.getNickname(),
+			newValue
+		);
+
+		console.log("AVATAR", avatar);
+
+		if (avatar) {
+			self.#element.style.setProperty(
+				"--avatar",
+				`url("${avatar}")`
 			);
-		});
+
+			self.#element.classList.add("has_avatar");
+		}
+
+		self.#element.classList.toggle(
+			"talking",
+			newValue
+		);
+
+		self.updateStatus();
+
+	});
 		
         this.#client.onAwayChange(function(newValue, message) {
             //@ts-ignore
@@ -100,9 +155,7 @@ export default class ClientView extends View {
         }
         
         this.#awayMessageElement?.classList.toggle("hidden", !this.#client.isAway() || this.#client.getAwayMessage().length === 0);
-        
-        this.#element?.classList.toggle("talking", this.#currentStatus === "talking");
-        
+        this.#element?.classList.toggle("talking", this.#currentStatus === "talking");   
         this.onTreeDisplayed();
     }
     
@@ -142,18 +195,33 @@ export default class ClientView extends View {
     }
     
     createElement() {
-        this.#element = document.createElement("div");
+		this.#element =document.createElement("div");
+		const user =UserConfig.loaded? UserConfig.getUser(this.#client.getNickname()): null;
+		const global =UserConfig.loaded? UserConfig.getGlobal(): {};
         this.#element.classList.add("client");
-        
         this.#element.setAttribute("client-nickname", this.#client.getNickname());
         this.#element.setAttribute("client-unique-id", this.#client.getUniqueId());
         if(this.#client.getMyTeamSpeakId() != "") this.#element.setAttribute("client-myteamspeak-id", this.#client.getMyTeamSpeakId());
         if(this.#client.getCountryCode() != "") this.#element.setAttribute("client-country-code", this.#client.getCountryCode());
         
         this.#element.classList.toggle("regular_client", this.#client.getType() === 0);
-        this.#element.classList.toggle("has_avatar", this.#client.getAvatarUrl() !== null);
+        AvatarResolver.load().then(() => {
+			const avatar = AvatarResolver.getAvatar(
+				this.#client.getNickname(),
+				this.#client.isTalking()
+			);
+
+			if(avatar&&user?.showAvatar!==false){
+				this.#element.classList.add("has_avatar");
+				this.#element.style.setProperty("--avatar",`url("${avatar}")`);
+			} else if(this.#client.getAvatarUrl()) {
+				this.#element.classList.add("has_avatar");
+				this.#element.style.setProperty("--avatar",`url("${this.#client.getAvatarUrl()}")`);
+			}
+		});
         if(this.#client.getAvatarUrl() !== null) this.#element.style.setProperty("--avatar", `url("${this.#client.getAvatarUrl()}")`);
-        if(this.#client.isLocalClient()) this.#element.classList.add("self");
+        const isSelf = this.#client.isLocalClient() || (global.myNickname && this.#client.getNickname() === global.myNickname);
+        if(isSelf) this.#element.classList.add("self");
         
         //Custom Prefix Image intended to allow custom css to add image
         const customPrefixImageElement = document.createElement("img");
@@ -172,7 +240,7 @@ export default class ClientView extends View {
         
         this.#nicknameElement = document.createElement("div");
         this.#nicknameElement.classList.add("name");
-        this.#nicknameElement.textContent = `${this.#client.getNickname()}`;
+		this.#nicknameElement.textContent =user?.displayName??this.#client.getNickname();
         
         this.#element.appendChild(this.#nicknameElement);
         
@@ -188,7 +256,23 @@ export default class ClientView extends View {
         this.#element.appendChild(customSuffixImageElement);
         
         this.#element.style.setProperty("--height", `${this.#element.clientHeight}`);
-        
+
+	const initialAvatar = AvatarResolver.getAvatar(
+		this.#client.getNickname(),
+		this.#client.isTalking()
+	);
+
+	if(initialAvatar){
+		this.#element.style.setProperty(
+			"--avatar",
+			`url("${initialAvatar}")`
+		);
+
+		this.#element.classList.add("has_avatar");
+	}        
+		if((user&&user.enabled===false)||(global.hideSelf&&isSelf)){
+			this.#element.style.display ="none";
+		}
         this.updateStatus();
         
         return this.#element;

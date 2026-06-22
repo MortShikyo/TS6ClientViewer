@@ -26,6 +26,12 @@ export default class Handler {
     #newServerCallbacks = [];
     /**@type {((server: Server) => void)[]} */
     #activeServerChangeCallbacks = [];
+    /**@type {((client: Client) => void)[]} */
+    #clientConnectCallbacks = [];
+    /**@type {((client: Client) => void)[]} */
+    #clientDisconnectCallbacks = [];
+    /**@type {((client: Client) => void)[]} */
+    #anyClientMoveCallbacks = [];
     
     /**
      * Creates a new Handler
@@ -179,6 +185,31 @@ export default class Handler {
      */
     onActiveServerChange(callback) {
         this.#activeServerChangeCallbacks.push(callback);
+    }
+    
+    /**
+     * 
+     * @param {(client: Client) => void} callback 
+     */
+    onClientConnect(callback) {
+        this.#clientConnectCallbacks.push(callback);
+    }
+    
+    /**
+     * 
+     * @param {(client: Client) => void} callback 
+     */
+    onClientDisconnect(callback) {
+        this.#clientDisconnectCallbacks.push(callback);
+    }
+    
+    /**
+     * Fires on any client movement: connect, disconnect, or channel change
+     * 
+     * @param {(client: Client) => void} callback 
+     */
+    onAnyClientMove(callback) {
+        this.#anyClientMoveCallbacks.push(callback);
     }
     
     getActiveServer() {
@@ -571,6 +602,13 @@ export default class Handler {
             
             channel.removeClient(client);
             
+            for(const callback of this.#clientDisconnectCallbacks) {
+                callback(client);
+            }
+            for(const callback of this.#anyClientMoveCallbacks) {
+                callback(client);
+            }
+            
             logger.log({message: "Client disconnected", client: client});
             
             return;
@@ -581,6 +619,13 @@ export default class Handler {
         if(properties !== undefined) {
             //If properties exist, it's a freshly connected client
             const client = this.#loadClient(server, clientId, properties);
+            
+            for(const callback of this.#clientConnectCallbacks) {
+                callback(client);
+            }
+            for(const callback of this.#anyClientMoveCallbacks) {
+                callback(client);
+            }
             
             logger.log({message: "Client connected", client: client});
             
@@ -619,6 +664,10 @@ export default class Handler {
             
             if(client.isLocalClient()) {
                 server.updateLocalClientChannel(to);
+            }
+            
+            for(const callback of this.#anyClientMoveCallbacks) {
+                callback(client);
             }
             
             logger.log({message: "Client switched Channel", client: client, from: oldChannel, to: to});

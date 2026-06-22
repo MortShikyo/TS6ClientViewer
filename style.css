@@ -6,35 +6,26 @@
 
 :root {
     font-family: "Roboto", sans-serif;
-    
     --box-bg: hsla(0, 0%, 15%, 70%);
-    
     --light-blue-color: hsl(203, 51%, 58%);
-    
     --channel-text-color: hsl(0, 0%, 100%);
     --client-text-color: hsl(211, 100%, 90%);
     --local-client-text-color: limegreen;
-    
     /* Dynamic Values (Changed by URL Parameters) */
     --scale: 1;
     --alignment-horizontal: start;
     --alignment-vertical: column;
-    
     width: 100dvw;
     height: 100vh;
     height: 100dvh;
-    
     overflow: hidden;
 }
 
 body {
     display: flex;
-    
     width: 100%;
     height: 100%;
-    
     background-color: transparent;
-    
     overflow: hidden;
 }
 
@@ -57,11 +48,9 @@ main:not(.aligned_to_top) {
 #viewer {
     font-size: calc(var(--scale) * 1.2em);
     font-weight: bold;
-    
     display: flex;
     flex-direction: var(--alignment-vertical);
     align-items: var(--alignment-horizontal);
-    
     user-select: none;
 }
 
@@ -111,7 +100,6 @@ main:not(.aligned_to_top) {
 
 #viewer:not(.show_spacers) .channel.spacer:not(.has_clients),
 #viewer:not(.show_spacers):not(.show_query_clients) .channel.spacer:not(.has_regular_clients),
-
 #viewer.hide_empty_channels .channel:not(.has_clients),
 #viewer.hide_empty_channels.hide_local_client .channel:not(.has_nonlocal_clients),
 #viewer.hide_empty_channels:not(.show_query_clients) .channel:not(.has_regular_clients) {
@@ -121,7 +109,6 @@ main:not(.aligned_to_top) {
 .client {
     display: flex;
     align-items: center;
-    
     --height: 0;
     --avatar: url("");
     
@@ -152,14 +139,12 @@ main:not(.aligned_to_top) {
 .custom-prefix-image {
     --padding: 0.4em;
     --calculated-height: calc(var(--height) - (var(--padding) * 2));
-    
     height: var(--calculated-height);
 }
 
 .custom-suffix-image {
     --padding: 0.4em;
     --calculated-height: calc(var(--height) - (var(--padding) * 2));
-    
     height: var(--calculated-height);
 }
 
@@ -169,11 +154,9 @@ main:not(.aligned_to_top) {
 
 .channel > .name, .client {
     background-color: var(--box-bg);
-    
     margin-block: 0.025em;
     --padding: 0.4em;
     padding: var(--padding);
-    
     width: fit-content;
 }
 
@@ -188,11 +171,8 @@ main:not(.aligned_to_top) {
 
 .status {
     position: relative;
-    
     display: flex;
-    
     --calculated-height: calc(var(--height) - (var(--padding) * 2));
-    
     height: var(--calculated-height);
     width: var(--calculated-height);
 }
@@ -207,94 +187,72 @@ main:not(.aligned_to_top) {
 
 .status[status="hardware_muted"]::before {
     content: "";
-    
     position: absolute;
-    
     background-image: url("/resources/img/client_status/audio_input_muted_hardware.svg");
     background-size: 100%;
     background-position: center;
     background-repeat: no-repeat;
-    
     inset: 0;
 }
 
 .status[status="sound_muted"]::before {
     content: "";
-    
     position: absolute;
-    
     background-image: url("/resources/img/client_status/audio_output_muted.svg");
     background-size: 100%;
     background-position: center;
     background-repeat: no-repeat;
-    
     inset: 0;
 }
 
 .status[status="away"]::before {
     content: "";
-    
     position: absolute;
-    
     background-image: url("/resources/img/client_status/away.svg");
     background-size: 100%;
     background-position: center;
     background-repeat: no-repeat;
-    
     inset: 0;
 }
 
 .status[status="away_and_sound_muted"]::before {
     content: "";
-    
     position: absolute;
-    
     background-image: url("/resources/img/client_status/away_and_sound_muted.svg");
     background-size: 100%;
     background-position: center;
     background-repeat: no-repeat;
-    
     inset: 0;
 }
 
 .status[status="mic_muted"]::before {
     content: "";
-    
     position: absolute;
-    
     background-image: url("/resources/img/client_status/audio_input_muted.svg");
     background-size: 100%;
     background-position: center;
     background-repeat: no-repeat;
-    
     inset: 0;
 }
 
 .status[status="muted_local"]::before {
     content: "";
-    
     position: absolute;
-    
     background-image: url("/resources/img/client_status/audio_input_muted_local.svg");
     background-size: 100%;
     background-position: center;
     background-repeat: no-repeat;
-    
     inset: 0;
 }
 
 .status[status="not_talking"] {
-    background-image: linear-gradient(#21303A, #365369);
-    
-    border: 0.11em solid var(--light-blue-color);
-    border-radius: 50%;
+    background: none;
+    border: none;
 }
 
 .status[status="talking"] {
-    background-image: linear-gradient(#177CA1, #22B0E4);
-    
-    border: 0.11em solid hsl(200, 53%, 55%);
-    border-radius: 50%;
+    background: none;
+    border: none;
 }
 
 #viewer.show_avatars .client.has_avatar :where(.status[status="not_talking"], .status[status="talking"]) {
@@ -317,7 +275,6 @@ main:not(.aligned_to_top) {
 
 .client.talking {
     transform: scale(1.04);
-
     filter:
         brightness(1.15)
         drop-shadow(
@@ -332,7 +289,6 @@ main:not(.aligned_to_top) {
 
 .away_message {
     color: #F65D21;
-    
     margin-inline-start: 0.25em;
 }
 
@@ -353,7 +309,6 @@ main:not(.aligned_to_top) {
 */
 #hint_screen p {
     font-size: 2rem;
-    
     color: black;
     background-color: white;
 }
@@ -371,32 +326,25 @@ main:not(.aligned_to_top) {
 */
 #interface {
     display: none;
-    
     --alignment-horizontal: end;
-    
     overflow: auto;
 }
 
 #interface.active {
     position: fixed;
-    
     display: flex;
     flex-direction: column;
-    
     inset: 0;
 }
 
 #interface_box {
     font-size: 1.2rem;
-    
     display: flex;
     flex-direction: column;
     gap: 0.25em;
     align-self: var(--alignment-horizontal, end);
     text-align: center;
-    
     padding: 0.5em;
-    
     background-color: hsla(0, 0%, 80%, 85%);
 }
 
@@ -409,7 +357,6 @@ main:not(.aligned_to_top) {
 #interface_box > section > section {
     border: 0.1em dashed hsl(0, 0%, 100%);
     border-radius: 0.2em;
-    
     padding-block: 0.2em;
     padding-inline-end: 0.2em;
 }
@@ -424,19 +371,15 @@ main:not(.aligned_to_top) {
 
 #interface h4 {
     font-size: 1.05em;
-    
     text-align: start;
-    
     margin-inline-start: 0.2em;
 }
 
 #interface .line {
     position: relative;
-    
     display: flex;
     gap: 0.3em;
     align-items: center;
-    
     margin-inline-start: 0.5em;
 }
 
@@ -447,17 +390,12 @@ main:not(.aligned_to_top) {
 #interface .line > .hint {
     position: absolute;
     z-index: 1;
-    
     top: calc(100% + 0.25em);
     left: 0;
     right: 0;
-    
     background-color: white;
-    
     border: 0.1em solid black;
-    
     visibility: hidden;
-    
     pointer-events: none;
 }
 
@@ -485,24 +423,17 @@ input[type="checkbox"] {
 
 #interface_url_wrapper {
     position: relative;
-    
     background-color: white;
-    
     padding: 0.1em;
-    
     margin-inline: auto;
-    
     width: 100%;
     height: 2em;
 }
 
 #interface_generated_url {
     position: absolute;
-    
     inset: 0;
-    
     overflow-x: scroll;
-    
     white-space: nowrap;
     user-select: all;
 }
@@ -521,52 +452,292 @@ body:not(.environment_browser) .browser_only {
 
 /* PNG Reactive Mode */
 
-#viewer.png_reactive .client {
-
-    background: transparent;
-
-    padding: 0;
-
-    flex-direction: column;
-
-    align-items: center;
-
+#viewer.png_reactive{
+    width:100vw;
+    height:100vh;
 }
 
-#viewer.png_reactive .client .status {
-
-    width: 8rem;
-    height: 8rem;
-
-    border-radius: 0;
-
-    background-image: var(--avatar);
-
-    background-size: contain;
-
-    background-repeat: no-repeat;
-
-    background-position: center;
-
+#viewer.png_reactive .server,
+#viewer.png_reactive .channel,
+#viewer.png_reactive .client_list{
+    display:flex !important;
+    flex-direction:row !important;
+    align-items:flex-start;
+    align-content:flex-start;
+    gap:20px;
+    margin:0;
 }
 
-#viewer.png_reactive .client > .name {
-
-    margin: 0;
-
-    font-size: .9rem;
-
+#viewer.png_reactive .channel>.name{
+    display:none !important;
 }
 
-#viewer.png_reactive .client.talking {
+#viewer.png_reactive .status{
+    display:none !important;
+}
 
-    transform: scale(1.08);
+#viewer.png_reactive .client{
+    background:transparent;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    gap:8px;
+    padding:0;
+    margin:0;
 
+    transform:none !important;
+    filter:none !important;
+    opacity:1 !important;
+}
+
+#viewer.png_reactive:not(.disable_glow).client.talking::before{
     filter:
-        brightness(1.3)
-        drop-shadow(
-            0 0 20px
-            rgba(50,230,255,.95)
+        brightness(1.15)
+        drop-shadow(0 0 14px rgba(40,220,255,.85)
         );
+}
 
+#viewer.png_reactive.disable_glow.client.talking::before{
+    filter:none;
+}
+
+#viewer.png_reactive .client::before{
+    content:"";
+    display:block;
+    width:var(--avatar-size);
+    height:var(--avatar-size);
+    background-image:var(--avatar);
+    background-size:contain;
+    background-repeat:no-repeat;
+    background-position:center;
+    flex:0 0 auto;
+}
+
+#viewer.png_reactive .client>.name{
+    display:block !important;
+    position:relative;
+    margin-top:4px;
+    line-height:1;
+    color:white;
+    font-size:26px;
+    text-align:center;
+    width:auto;
+}
+
+#viewer.png_reactive .custom-prefix-image,
+#viewer.png_reactive .custom-suffix-image{
+    display:none !important;
+    width:0 !important;
+    height:0 !important;
+    margin:0 !important;
+    padding:0 !important;
+}
+
+#viewer.png_reactive .client.talking::before{
+    transform:none;
+    filter:none;
+}
+
+:root{
+    --avatar-size:220px;
+}
+
+#viewer.hide_names .client>.name{
+    display:none !important;
+}
+
+#viewer.hide_self_clients .client.self{
+    display:none !important;
+}
+
+body.obs_mode{
+    background:
+        transparent
+        !important;
+}
+
+body.obs_mode #interface{
+    display:none
+        !important;
+}
+
+body.obs_mode #viewer{
+    width:100vw;
+    height:100vh;
+}
+body.overlay_mode{
+    background:
+        transparent
+        !important;
+}
+
+body.overlay_mode #interface{
+    display:none
+        !important;
+}
+
+body.overlay_mode #viewer{
+    width:100%;
+    height:100%;
+}
+#avatar_user,
+#avatar_display_name,
+#avatar_idle,
+#avatar_talking{
+
+    width:180px;
+
+}
+
+#save_avatar_settings{
+
+    width:100%;
+    padding:6px;
+
+}
+
+.avatar_drop{
+    border:2px dashed #888;
+    padding:12px;
+    text-align:center;
+    cursor:pointer;
+}
+
+.avatar_drop.drag{
+    border-color:#5fb8ff;
+}
+
+.avatar_preview{
+
+	display:flex;
+	justify-content:center;
+	padding:6px;
+
+}
+
+.avatar_preview img{
+
+	width:120px;
+	height:120px;
+
+	object-fit:contain;
+
+	background:#222;
+
+	border:1px solid #666;
+
+	border-radius:8px;
+
+}
+
+.avatar_preview img:not([src]){
+
+	display:none;
+
+}
+
+/* Dark / Light Theme */
+
+body.light {
+    --interface-bg: hsla(0, 0%, 95%, 95%);
+    --interface-text: #222;
+}
+
+body {
+    --interface-bg: hsla(0, 0%, 20%, 90%);
+    --interface-text: #eee;
+}
+
+#interface_box {
+    background-color: var(--interface-bg);
+    color: var(--interface-text);
+}
+
+#interface_box input,
+#interface_box select,
+#interface_box button {
+    color: var(--interface-text);
+    background-color: var(--interface-bg);
+    border: 1px solid #888;
+}
+
+#interface_box input[type="checkbox"] {
+    accent-color: var(--light-blue-color);
+}
+
+/* Crop Modal */
+
+.crop-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.crop-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+}
+
+.crop-modal-content {
+    position: relative;
+    background: #333;
+    color: #eee;
+    border-radius: 8px;
+    padding: 16px;
+    max-width: 90vw;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.crop-container {
+    position: relative;
+    overflow: hidden;
+    max-width: 80vw;
+    max-height: 60vh;
+    line-height: 0;
+}
+
+.crop-container img {
+    display: block;
+    max-width: 80vw;
+    max-height: 60vh;
+}
+
+.crop-selection {
+    position: absolute;
+    border: 2px solid #fff;
+    outline: 1px solid rgba(0,0,0,0.4);
+    cursor: move;
+    box-shadow: 0 0 0 9999px rgba(0,0,0,0.5);
+}
+
+.crop-handle {
+    position: absolute;
+    bottom: -7px;
+    right: -7px;
+    width: 14px;
+    height: 14px;
+    background: #fff;
+    border: 2px solid #333;
+    cursor: se-resize;
+    border-radius: 2px;
+}
+
+.crop-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.crop-actions button {
+    padding: 6px 16px;
+    font-size: 1rem;
+    cursor: pointer;
 }
